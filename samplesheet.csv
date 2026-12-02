@@ -1,0 +1,7 @@
+sample,condition,run_accession,fastq_1,fastq_2
+SC_R1,SC,SRR5557964,data/raw_fastq/SC_R1_R1.fastq.gz,data/raw_fastq/SC_R1_R2.fastq.gz
+SC_R2,SC,SRR5557963,data/raw_fastq/SC_R2_R1.fastq.gz,data/raw_fastq/SC_R2_R2.fastq.gz
+SC_R3,SC,SRR5557962,data/raw_fastq/SC_R3_R1.fastq.gz,data/raw_fastq/SC_R3_R2.fastq.gz
+LowPi_R1,LowPi,SRR5557960,data/raw_fastq/LowPi_R1_R1.fastq.gz,data/raw_fastq/LowPi_R1_R2.fastq.gz
+LowPi_R2,LowPi,SRR5557959,data/raw_fastq/LowPi_R2_R1.fastq.gz,data/raw_fastq/LowPi_R2_R2.fastq.gz
+LowPi_R3,LowPi,SRR5557972,data/raw_fastq/LowPi_R3_R1.fastq.gz,data/raw_fastq/LowPi_R3_R2.fastq.gz

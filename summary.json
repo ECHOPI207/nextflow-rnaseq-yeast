@@ -1,0 +1,19 @@
+{
+ "samples": 6,
+ "depth": "full ENA runs (0.76-1.39M pairs/sample)",
+ "mean_mapping_pct": 48.7,
+ "min_mapping_pct": 45.9,
+ "mean_reads_after_trim": 1059509,
+ "genes_tested": 4998,
+ "significant_genes": 11,
+ "up_in_lowpi": 11,
+ "down_in_lowpi": 0,
+ "top_up_genes": [
+  "PHO84 (YML123C)",
+  "PHO12 (YHR215W)",
+  "VTC3 (YPL019C)",
+  "TNA1 (YGR260W)",
+  "YLR154W-E"
+ ],
+ "pc1_variance_pct": 31.0
+}

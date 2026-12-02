@@ -1,0 +1,19 @@
+Sample	Salmon_mqc-generalstats-salmon-percent_mapped	Salmon_mqc-generalstats-salmon-num_mapped	fastp_mqc-generalstats-fastp-pct_duplication	fastp_mqc-generalstats-fastp-after_filtering_q30_rate	fastp_mqc-generalstats-fastp-after_filtering_q30_bases	fastp_mqc-generalstats-fastp-filtering_result_passed_filter_reads	fastp_mqc-generalstats-fastp-after_filtering_gc_content	fastp_mqc-generalstats-fastp-pct_surviving	FastQC_mqc-generalstats-fastqc-percent_duplicates	FastQC_mqc-generalstats-fastqc-percent_gc	FastQC_mqc-generalstats-fastqc-avg_sequence_length	FastQC_mqc-generalstats-fastqc-median_sequence_length	FastQC_mqc-generalstats-fastqc-percent_fails	FastQC_mqc-generalstats-fastqc-total_sequences
+LowPi_R1	49.61281092918053	406447												
+LowPi_R1_R1			53.8821	0.959191	47934130.0	819238.0	0.431476	98.13936773003343	58.1259423203004	42.0	61.0	61	40.0	834770.0
+LowPi_R1_R2									99.9690932831798	50.0	4.0	4	20.0	834770.0
+LowPi_R2	50.70750811459114	529753												
+LowPi_R2_R1			56.3288	0.96065	61220406.0	1044723.0	0.432438	98.14369980544546	60.34293510754148	43.0	61.0	61	40.0	1064483.0
+LowPi_R2_R2									99.97566893975761	51.0	4.0	4	20.0	1064483.0
+LowPi_R3	49.300038645301655	368679												
+LowPi_R3_R1			53.1106	0.955491	43587039.0	747827.0	0.429397	97.85288837479523	57.54528943408219	42.0	61.0	61	40.0	764236.0
+LowPi_R3_R2									99.96624079472834	52.0	4.0	4	30.0	764236.0
+SC_R1	47.83784807924503	555473												
+SC_R1_R1			54.8817	0.955833	67702256.0	1161158.0	0.421825	98.02275912137635	59.26891458638387	41.0	61.0	61	40.0	1184580.0
+SC_R1_R2									99.97813571054719	50.0	4.0	4	20.0	1184580.0
+SC_R2	49.056268796900206	599603												
+SC_R2_R1			55.52629999999999	0.959303	71524540.0	1222276.0	0.423754	98.13907068351837	59.840048710055555	42.0	61.0	61	40.0	1245453.0
+SC_R2_R2									99.97912406168679	53.0	4.0	4	20.0	1245453.0
+SC_R3	45.89711675790386	625043												
+SC_R3_R1			53.8224	0.951172	79015683.0	1361835.0	0.413258	97.6708209287598	58.947145269688015	41.0	61.0	61	30.0	1394311.0
+SC_R3_R2									99.98128107717719	46.0	4.0	4	10.0	1394311.0

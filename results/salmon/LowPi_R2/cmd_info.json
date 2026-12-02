@@ -1,0 +1,13 @@
+{
+  "salmon_version": "2.12.0",
+  "index": "salmon_index",
+  "libType": "A",
+  "output": "LowPi_R2",
+  "mates1": [],
+  "mates2": [],
+  "unmatedReads": [
+    "LowPi_R2_trim.fastq.gz"
+  ],
+  "threads": 4,
+  "sketch": false
+}

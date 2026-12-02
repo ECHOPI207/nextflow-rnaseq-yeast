@@ -1,0 +1,127 @@
+{
+ "genes_tested": 4998,
+ "genes_total": 6571,
+ "significant_padj05_lfc1": 11,
+ "up_in_lowpi": 11,
+ "down_in_lowpi": 0,
+ "mapping_rates_pct": {
+  "SC_R3": 45.9,
+  "LowPi_R1": 49.61,
+  "LowPi_R3": 49.3,
+  "LowPi_R2": 50.71,
+  "SC_R1": 47.84,
+  "SC_R2": 49.06
+ },
+ "library_sizes": {
+  "SC_R1": 555469,
+  "SC_R2": 599597,
+  "SC_R3": 625040,
+  "LowPi_R1": 406447,
+  "LowPi_R2": 529752,
+  "LowPi_R3": 368680
+ },
+ "top_up": [
+  {
+   "gene": "YML123C",
+   "log2FoldChange": 4.291792738003656,
+   "padj": 2.3835697508363138e-14
+  },
+  {
+   "gene": "YHR215W",
+   "log2FoldChange": 3.962260028201432,
+   "padj": 3.0931876105686955e-13
+  },
+  {
+   "gene": "YPL019C",
+   "log2FoldChange": 2.63580456027777,
+   "padj": 4.0142660775283597e-25
+  },
+  {
+   "gene": "YGR260W",
+   "log2FoldChange": 2.0976015226593034,
+   "padj": 2.1965098026794688e-17
+  },
+  {
+   "gene": "YLR154W-E",
+   "log2FoldChange": 1.9358103669592954,
+   "padj": 0.03578638930604868
+  },
+  {
+   "gene": "YJR025C",
+   "log2FoldChange": 1.8604636479594965,
+   "padj": 5.167313902679796e-12
+  },
+  {
+   "gene": "YJL012C",
+   "log2FoldChange": 1.7969630649691697,
+   "padj": 1.8275799366224515e-23
+  },
+  {
+   "gene": "YLR154W-F",
+   "log2FoldChange": 1.7120871031406983,
+   "padj": 0.026217080758085695
+  },
+  {
+   "gene": "YLR162W",
+   "log2FoldChange": 1.595827239986449,
+   "padj": 6.006007197896115e-07
+  },
+  {
+   "gene": "YER072W",
+   "log2FoldChange": 1.4933087085242334,
+   "padj": 3.959486090175539e-13
+  }
+ ],
+ "top_down": [
+  {
+   "gene": "YGR233C",
+   "log2FoldChange": 1.4546181479721978,
+   "padj": 0.002058585957344842
+  },
+  {
+   "gene": "YER072W",
+   "log2FoldChange": 1.4933087085242334,
+   "padj": 3.959486090175539e-13
+  },
+  {
+   "gene": "YLR162W",
+   "log2FoldChange": 1.595827239986449,
+   "padj": 6.006007197896115e-07
+  },
+  {
+   "gene": "YLR154W-F",
+   "log2FoldChange": 1.7120871031406983,
+   "padj": 0.026217080758085695
+  },
+  {
+   "gene": "YJL012C",
+   "log2FoldChange": 1.7969630649691697,
+   "padj": 1.8275799366224515e-23
+  },
+  {
+   "gene": "YJR025C",
+   "log2FoldChange": 1.8604636479594965,
+   "padj": 5.167313902679796e-12
+  },
+  {
+   "gene": "YLR154W-E",
+   "log2FoldChange": 1.9358103669592954,
+   "padj": 0.03578638930604868
+  },
+  {
+   "gene": "YGR260W",
+   "log2FoldChange": 2.0976015226593034,
+   "padj": 2.1965098026794688e-17
+  },
+  {
+   "gene": "YPL019C",
+   "log2FoldChange": 2.63580456027777,
+   "padj": 4.0142660775283597e-25
+  },
+  {
+   "gene": "YHR215W",
+   "log2FoldChange": 3.962260028201432,
+   "padj": 3.0931876105686955e-13
+  }
+ ]
+}
