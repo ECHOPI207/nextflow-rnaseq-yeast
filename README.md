@@ -1,5 +1,7 @@
 # Nextflow RNA-seq Pipeline (Yeast Phosphate Response)
 
+[![CI](https://github.com/ECHOPI207/nextflow-rnaseq-yeast/actions/workflows/ci.yml/badge.svg)](https://github.com/ECHOPI207/nextflow-rnaseq-yeast/actions/workflows/ci.yml)
+
 A DSL2 pipeline that rediscovers the PHO regulon from raw reads: 21/21 tasks, 11 significant genes, all phosphate-response.
 
 ## What it does
