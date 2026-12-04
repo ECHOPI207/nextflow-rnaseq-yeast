@@ -124,7 +124,7 @@ def main():
     }
     (HERE / "summary.json").write_text(json.dumps(summary, indent=1))
 
-    report = f"""# Production RNA-seq Nextflow Pipeline — report
+    report = f"""# Reproducible RNA-seq Analysis Pipeline — report
 
 ## Question
 Can a small, fully reproducible RNA-seq workflow take raw reads to a
@@ -216,7 +216,7 @@ NumReads. aux_info/meta_info.json holds mapping statistics.
                             leftMargin=1.8 * cm, rightMargin=1.8 * cm,
                             topMargin=1.6 * cm, bottomMargin=1.6 * cm,
                             title="RNA-seq Nextflow Pipeline — Case Study", author="")
-    story = [Paragraph("Production RNA-seq Nextflow Pipeline", title),
+    story = [Paragraph("Reproducible RNA-seq Analysis Pipeline", title),
              Paragraph("Biomedical Informatics portfolio — case study", body), Spacer(1, 8),
              Paragraph("Question", h2),
              Paragraph("Can a reproducible RNA-seq workflow take raw reads to a defensible "
@@ -248,7 +248,7 @@ NumReads. aux_info/meta_info.json holds mapping statistics.
               Image(str(FIG / "pca.png"), width=13 * cm, height=8.9 * cm),
               Image(str(FIG / "volcano.png"), width=15 * cm, height=8.9 * cm),
               Paragraph("What this proves", h2),
-              Paragraph("Production workflow engineering: modular DSL2 processes, "
+              Paragraph("Reproducible workflow engineering: modular DSL2 processes, "
                         "samplesheet-driven design, QC gates at every stage, "
                         "quantification with bias correction, FDR-controlled DE, and "
                         "biological validation against a known regulon.", body),

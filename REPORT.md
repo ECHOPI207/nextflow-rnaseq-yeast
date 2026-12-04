@@ -1,4 +1,4 @@
-# Production RNA-seq Nextflow Pipeline — report
+# Reproducible RNA-seq Analysis Pipeline — report
 
 ## Question
 Can a small, fully reproducible RNA-seq workflow take raw reads to a
