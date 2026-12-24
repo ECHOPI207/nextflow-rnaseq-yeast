@@ -72,3 +72,60 @@ def test_summary_matches_tables(de, qc):
                                "results/multiqc/multiqc_report.html", "results/pipeline_trace.txt"])
 def test_deliverable_exists(f):
     assert (HERE / f).exists(), f"deliverable {f} exists"
+
+
+# --- the significant gene set, and what it is not -------------------------
+# The report describes each significant gene by name. These tests pin the set
+# so that a rerun which changes it fails here instead of leaving the
+# descriptions in README.md, REPORT.md and the case study describing genes that
+# are no longer in the results.
+
+PHOSPHATE_GENES = {"YML123C", "YHR215W", "YGR233C", "YPL019C", "YJL012C", "YER072W"}
+NON_PHOSPHATE_GENES = {"YGR260W", "YJR025C", "YLR154W-E", "YLR154W-F", "YLR162W"}
+CANONICAL_MARKERS = {"YBR093C": "PHO5", "YHR136C": "SPL2", "YAR071W": "PHO11"}
+
+
+@pytest.fixture(scope="module")
+def de_summary():
+    return json.loads((HERE / "results" / "de" / "de_summary.json").read_text())
+
+
+def test_significant_set_is_the_described_set(de):
+    sig = set(de.loc[(de["padj"] < 0.05) & (de["log2FoldChange"].abs() > 1), "gene"])
+    assert sig == PHOSPHATE_GENES | NON_PHOSPHATE_GENES, (
+        "the significant set changed; the gene descriptions in build_report.py, "
+        "README.md and the case study have to be revisited")
+
+
+def test_the_set_is_not_all_phosphate_genes(de):
+    sig = set(de.loc[(de["padj"] < 0.05) & (de["log2FoldChange"].abs() > 1), "gene"])
+    assert sig & NON_PHOSPHATE_GENES, (
+        "two NAD+ genes, two dubious ORFs inside the 35S rRNA gene and one gene of "
+        "unknown function are in this set; it must not be described as the PHO regulon")
+
+
+def test_canonical_markers_are_not_significant(de, de_summary):
+    for gene, symbol in CANONICAL_MARKERS.items():
+        row = de[de["gene"] == gene]
+        assert len(row) == 1, f"{symbol} ({gene}) is in the results table"
+        assert pd.isna(row.iloc[0]["padj"]), (
+            f"{symbol} now carries an adjusted p-value; the README and report say it "
+            "does not, and they have to be updated")
+    reported = {m["symbol"] for m in de_summary["canonical_pho_markers"]}
+    assert reported == set(CANONICAL_MARKERS.values()), "every marker is reported each run"
+    assert not any(m["in_significant_set"] for m in de_summary["canonical_pho_markers"])
+
+
+def test_independent_filter_is_reported(de, de_summary):
+    scored = de["padj"].notna()
+    assert de_summary["genes_with_padj"] == int(scored.sum())
+    assert de_summary["genes_without_padj"] == int((~scored).sum())
+    assert de_summary["independent_filter_basemean_min"] == pytest.approx(
+        float(de.loc[scored, "baseMean"].min()), abs=0.01)
+
+
+def test_claims_in_prose_match_the_results():
+    for name in ("README.md", "REPORT.md"):
+        text = (HERE / name).read_text()
+        assert "all phosphate-response" not in text, f"{name} overstates the gene set"
+        assert "= the PHO regulon" not in text, f"{name} overstates the gene set"
