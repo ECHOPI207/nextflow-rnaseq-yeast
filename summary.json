@@ -15,5 +15,38 @@
   "TNA1 (YGR260W)",
   "YLR154W-E"
  ],
+ "genes_with_padj": 1218,
+ "genes_without_padj": 3780,
+ "independent_filter_basemean_min": 23.45,
+ "phosphate_genes_in_significant_set": 6,
+ "canonical_pho_markers": [
+  {
+   "gene": "YBR093C",
+   "symbol": "PHO5",
+   "baseMean": 16.389967119596584,
+   "log2FoldChange": 2.695036405247797,
+   "pvalue": 2.135139407024299e-07,
+   "padj": null,
+   "in_significant_set": false
+  },
+  {
+   "gene": "YHR136C",
+   "symbol": "SPL2",
+   "baseMean": 16.06247822074528,
+   "log2FoldChange": 4.9225215281235855,
+   "pvalue": 1.2238321423037401e-09,
+   "padj": null,
+   "in_significant_set": false
+  },
+  {
+   "gene": "YAR071W",
+   "symbol": "PHO11",
+   "baseMean": 7.709988009968517,
+   "log2FoldChange": 4.216152750343769,
+   "pvalue": 1.99959643075788e-05,
+   "padj": null,
+   "in_significant_set": false
+  }
+ ],
  "pc1_variance_pct": 31.0
 }

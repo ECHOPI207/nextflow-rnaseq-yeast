@@ -32,10 +32,33 @@ published with the results.
 - **Differential expression:** 4,998 genes tested;
   **11 significant** at padj < 0.05 and
   |log2FC| > 1 (11 up in LowPi, 0 down).
-- **Biology checks out:** top up-regulated genes include
-  PHO84 (YML123C), PHO12 (YHR215W), VTC3 (YPL019C), TNA1 (YGR260W), YLR154W-E — the phosphate-acquisition (PHO) regulon and
-  phosphate transporters are exactly what low-phosphate growth should
-  induce, a built-in positive control for the whole workflow.
+- **What the significant genes are:**
+  6 of the
+  11 are phosphate genes, which is the positive
+  control this experiment is for. The rest are not: two belong to NAD+
+  metabolism, two are dubious ORFs encoded inside the 35S rRNA gene, and one
+  has no known function. The NAD+ pair is not noise either — NAD+ metabolism
+  and phosphate sensing are coupled in yeast — but calling the whole set the
+  PHO regulon would overstate it.
+  - PHO84 (YML123C) — high-affinity phosphate transporter, PHO regulon, log2FC 4.29
+  - PHO12 (YHR215W) — secreted acid phosphatase, PHO regulon, log2FC 3.96
+  - VTC3 (YPL019C) — vacuolar transporter chaperone complex, polyphosphate, log2FC 2.64
+  - TNA1 (YGR260W) — high-affinity nicotinic acid permease, NAD+ salvage — not a PHO gene, log2FC 2.10
+  - YLR154W-E — dubious ORF encoded within the 35S rRNA gene, log2FC 1.94
+  - BNA1 (YJR025C) — de novo NAD+ biosynthesis — not a PHO gene, log2FC 1.86
+  - VTC4 (YJL012C) — vacuolar membrane polyphosphate polymerase, alias PHM3, log2FC 1.80
+  - YLR154W-F — dubious ORF encoded within the 35S rRNA gene, log2FC 1.71
+  - YLR162W — verified ORF, putative protein of unknown function, log2FC 1.60
+  - VTC1 (YER072W) — vacuolar transporter chaperone complex, polyphosphate, log2FC 1.49
+  - PHO81 (YGR233C) — cyclin-dependent kinase inhibitor of the PHO pathway, log2FC 1.45
+- **The canonical markers did not make the cut:** PHO5 baseMean 16.4, log2FC 2.70, raw p 2.1e-07, no adjusted p-value; SPL2 baseMean 16.1, log2FC 4.92, raw p 1.2e-09, no adjusted p-value; PHO11 baseMean 7.7, log2FC 4.22, raw p 2.0e-05, no adjusted p-value.
+  Of 4,998 genes with counts, only
+  1,218 carry an adjusted p-value at all; DESeq2's
+  independent filtering drops everything below a baseMean of
+  23.45. At this library depth that
+  threshold sits above PHO5, SPL2 and PHO11, so their fold changes are real
+  and their raw p-values small, yet they cannot be called significant. Depth,
+  not biology, is the limit here.
 
 ## Deliverables
 `main.nf` + `modules/` + `nextflow.config` (the pipeline), `samplesheet.csv`,

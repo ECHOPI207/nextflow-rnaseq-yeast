@@ -22,6 +22,24 @@ HERE = Path(__file__).parent
 FIG = HERE / "figures"; FIG.mkdir(exist_ok=True)
 RES = HERE / "results"
 NAVY, TEAL, GREY, RUST = "#14304d", "#1b7f7a", "#5a6b7a", "#b4552d"
+
+# What each gene in the current significant set actually is, from SGD. The set
+# is pinned by a test, so if a rerun changes it this table has to be revisited
+# rather than silently describing genes that are no longer there.
+GENE_NOTES = {
+    "YML123C": "high-affinity phosphate transporter, PHO regulon",
+    "YHR215W": "secreted acid phosphatase, PHO regulon",
+    "YGR233C": "cyclin-dependent kinase inhibitor of the PHO pathway",
+    "YPL019C": "vacuolar transporter chaperone complex, polyphosphate",
+    "YJL012C": "vacuolar membrane polyphosphate polymerase, alias PHM3",
+    "YER072W": "vacuolar transporter chaperone complex, polyphosphate",
+    "YGR260W": "high-affinity nicotinic acid permease, NAD+ salvage — not a PHO gene",
+    "YJR025C": "de novo NAD+ biosynthesis — not a PHO gene",
+    "YLR154W-E": "dubious ORF encoded within the 35S rRNA gene",
+    "YLR154W-F": "dubious ORF encoded within the 35S rRNA gene",
+    "YLR162W": "verified ORF, putative protein of unknown function",
+}
+PHOSPHATE_GENES = {"YML123C", "YHR215W", "YGR233C", "YPL019C", "YJL012C", "YER072W"}
 plt.rcParams.update({"font.size": 10, "axes.edgecolor": GREY, "text.color": NAVY,
                      "axes.labelcolor": NAVY, "xtick.color": NAVY, "ytick.color": NAVY})
 
@@ -33,25 +51,49 @@ def save(fig, name):
 def main():
     sheet = pd.read_csv(HERE / "samplesheet.csv")
     de = json.loads((RES / "de" / "de_summary.json").read_text())
-    res = pd.read_csv(RES / "de" / "de_results.csv")
+    # round_trip: pandas' default float parser is fast but not correctly rounded,
+    # so reading and rewriting this table would otherwise shift the last digit of
+    # every value and make the committed results differ from a fresh run.
+    res = pd.read_csv(RES / "de" / "de_results.csv", float_precision="round_trip")
     norm = pd.read_csv(RES / "de" / "normalized_counts.csv", index_col=0)
 
-    qc_rows = []
+    # fastp writes one JSON per sample during a run. Those JSONs are run
+    # artefacts and are not in the repository, but every number taken from them
+    # is already in qc_summary.csv, so fall back to it and the report can still
+    # be rebuilt from a clone with no FASTQs.
+    qc_path = HERE / "qc_summary.csv"
+    TRIM_FIELDS = ("reads_before", "reads_after", "q30_pct", "gc_pct")
+    previous = pd.read_csv(qc_path).set_index("sample") if qc_path.exists() else None
+    qc_rows, from_fastp = [], []
     for _, r in sheet.iterrows():
-        fp = json.loads((RES / "fastp" / f"{r['sample']}.fastp.json").read_text())
+        fp_path = RES / "fastp" / f"{r['sample']}.fastp.json"
         meta = json.loads((RES / "salmon" / r["sample"] / "aux_info" / "meta_info.json").read_text())
+        if fp_path.exists():
+            fp = json.loads(fp_path.read_text())
+            trim = {
+                "reads_before": fp["summary"]["before_filtering"]["total_reads"],
+                "reads_after": fp["summary"]["after_filtering"]["total_reads"],
+                "q30_pct": round(100 * fp["summary"]["after_filtering"]["q30_rate"], 1),
+                "gc_pct": round(100 * fp["summary"]["after_filtering"]["gc_content"], 1),
+            }
+            from_fastp.append(r["sample"])
+        elif previous is not None and r["sample"] in previous.index:
+            trim = {k: previous.loc[r["sample"], k] for k in TRIM_FIELDS}
+        else:
+            raise SystemExit(
+                f"no fastp JSON for {r['sample']} and no row for it in qc_summary.csv; "
+                "run the pipeline first")
         qc_rows.append({
             "sample": r["sample"], "condition": r["condition"],
-            "run": r["run_accession"],
-            "reads_before": fp["summary"]["before_filtering"]["total_reads"],
-            "reads_after": fp["summary"]["after_filtering"]["total_reads"],
-            "q30_pct": round(100 * fp["summary"]["after_filtering"]["q30_rate"], 1),
-            "gc_pct": round(100 * fp["summary"]["after_filtering"]["gc_content"], 1),
+            "run": r["run_accession"], **trim,
             "mapping_pct": round(float(meta["percent_mapped"]), 1),
             "library_size": de["library_sizes"][r["sample"]],
         })
     qc = pd.DataFrame(qc_rows)
-    qc.to_csv(HERE / "qc_summary.csv", index=False)
+    qc.to_csv(qc_path, index=False)
+    if from_fastp and len(from_fastp) < len(sheet):
+        print(f"trimming stats: {len(from_fastp)} sample(s) from fastp JSONs, "
+              f"the rest carried over from qc_summary.csv")
 
     # Library sizes + mapping rates
     fig, ax = plt.subplots(figsize=(7.4, 3.6))
@@ -108,7 +150,7 @@ def main():
         return f"{s} ({g})" if s and s != g else g
     top_up = [label(t["gene"]) for t in de["top_up"][:5]]
     res["symbol"] = res["gene"].map(symbols)
-    res.to_csv(RES / "de" / "de_results.csv", index=False)
+    res.to_csv(RES / "de" / "de_results.csv", index=False, float_format="%.17g")
     summary = {
         "samples": int(len(qc)),
         "depth": "full ENA runs (0.76-1.39M pairs/sample)",
@@ -120,9 +162,24 @@ def main():
         "up_in_lowpi": de["up_in_lowpi"],
         "down_in_lowpi": de["down_in_lowpi"],
         "top_up_genes": top_up,
+        "genes_with_padj": de["genes_with_padj"],
+        "genes_without_padj": de["genes_without_padj"],
+        "independent_filter_basemean_min": de["independent_filter_basemean_min"],
+        "phosphate_genes_in_significant_set": sum(
+            1 for g in de["significant_genes"] if g["gene"] in PHOSPHATE_GENES),
+        "canonical_pho_markers": de["canonical_pho_markers"],
         "pc1_variance_pct": round(float(var_exp[0]), 1),
     }
     (HERE / "summary.json").write_text(json.dumps(summary, indent=1))
+
+    gene_table = "\n".join(
+        f"  - {label(g['gene'])} — {GENE_NOTES.get(g['gene'], 'no annotation')}, "
+        f"log2FC {g['log2FoldChange']:.2f}"
+        for g in de["significant_genes"])
+    marker_sentence = "; ".join(
+        f"{m['symbol']} baseMean {m['baseMean']:.1f}, log2FC "
+        f"{m['log2FoldChange']:.2f}, raw p {m['pvalue']:.1e}, no adjusted p-value"
+        for m in de["canonical_pho_markers"]) + "."
 
     report = f"""# Reproducible RNA-seq Analysis Pipeline — report
 
@@ -158,10 +215,23 @@ published with the results.
 - **Differential expression:** {de['genes_tested']:,} genes tested;
   **{de['significant_padj05_lfc1']:,} significant** at padj < 0.05 and
   |log2FC| > 1 ({de['up_in_lowpi']:,} up in LowPi, {de['down_in_lowpi']:,} down).
-- **Biology checks out:** top up-regulated genes include
-  {", ".join(top_up)} — the phosphate-acquisition (PHO) regulon and
-  phosphate transporters are exactly what low-phosphate growth should
-  induce, a built-in positive control for the whole workflow.
+- **What the significant genes are:**
+  {summary['phosphate_genes_in_significant_set']} of the
+  {summary['significant_genes']} are phosphate genes, which is the positive
+  control this experiment is for. The rest are not: two belong to NAD+
+  metabolism, two are dubious ORFs encoded inside the 35S rRNA gene, and one
+  has no known function. The NAD+ pair is not noise either — NAD+ metabolism
+  and phosphate sensing are coupled in yeast — but calling the whole set the
+  PHO regulon would overstate it.
+{gene_table}
+- **The canonical markers did not make the cut:** {marker_sentence}
+  Of {de['genes_tested']:,} genes with counts, only
+  {summary['genes_with_padj']:,} carry an adjusted p-value at all; DESeq2's
+  independent filtering drops everything below a baseMean of
+  {summary['independent_filter_basemean_min']}. At this library depth that
+  threshold sits above PHO5, SPL2 and PHO11, so their fold changes are real
+  and their raw p-values small, yet they cannot be called significant. Depth,
+  not biology, is the limit here.
 
 ## Deliverables
 `main.nf` + `modules/` + `nextflow.config` (the pipeline), `samplesheet.csv`,
@@ -232,9 +302,16 @@ NumReads. aux_info/meta_info.json holds mapping statistics.
                        f"conditions (PC1 {summary['pc1_variance_pct']}% of variance). "
                        f"{de['genes_tested']:,} genes tested, "
                        f"<b>{de['significant_padj05_lfc1']:,} significant</b> "
-                       f"({de['up_in_lowpi']:,} up in LowPi). Top induced genes "
-                       f"({', '.join(top_up[:3])}) are the phosphate-acquisition regulon — "
-                       "the expected positive control.", body)]
+                       f"({de['up_in_lowpi']:,} up in LowPi). "
+                       f"{summary['phosphate_genes_in_significant_set']} of the "
+                       f"{de['significant_padj05_lfc1']} are phosphate genes "
+                       f"({', '.join(top_up[:3])}), the positive control this "
+                       "experiment is for; the rest are two NAD+ genes, two dubious "
+                       "ORFs inside the 35S rRNA gene and one of unknown function. "
+                       "PHO5, SPL2 and PHO11 are induced too, but sit below DESeq2's "
+                       f"independent-filtering cut-off (baseMean "
+                       f"{summary['independent_filter_basemean_min']}) at this depth, "
+                       "so they carry no adjusted p-value.", body)]
     tdata = [["Sample", "Condition", "Reads after trim", "Mapped %", "Library size"]]
     for _, r in qc.iterrows():
         tdata.append([r["sample"], r["condition"], f"{r['reads_after']:,}",
